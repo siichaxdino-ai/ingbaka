@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>อิง ❤️ เตชิต - 3D Love Story</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: radial-gradient(circle at top, #2a1838, #0f0918 75%);
+      font-family: 'Prompt', sans-serif;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; color: #fff;
+    }
+
+    #phone-frame {
+      position: relative;
+      width: 100%; height: 100%;
+      max-width: 430px; max-height: 860px;
+      background: #0d0b1a;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75), 0 0 0 2px rgba(255, 154, 198, 0.25);
+    }
+    @media (min-width: 500px) {
+      #phone-frame {
+        height: 94vh; aspect-ratio: 9 / 16;
+        border-radius: 34px; border: 6px solid #2b213a;
+      }
+    }
+
+    #game-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+    .screen {
+      position: absolute; inset: 0; z-index: 20;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px;
+      background: linear-gradient(160deg, rgba(36, 15, 48, 0.96), rgba(15, 11, 30, 0.98));
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .screen.hidden { opacity: 0; pointer-events: none; transform: scale(1.04); }
+    .cute-font { font-family: 'Mali', cursive; }
+
+    /* Passcode */
+    .heart-badge {
+      width: 78px; height: 78px; border-radius: 50%;
+      background: linear-gradient(135deg, #ff6fa5, #ff3e7f);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px; margin-bottom: 14px;
+      box-shadow: 0 0 28px rgba(255, 80, 145, 0.55);
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    .pin-dots { display: flex; gap: 10px; margin: 16px 0 10px; }
+    .pin-dot {
+      width: 36px; height: 42px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 154, 198, 0.4);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 700; color: #ffd1e6;
+      transition: all 0.15s;
+    }
+    .pin-dot.filled { background: rgba(255, 92, 147, 0.25); border-color: #ff6fa5; transform: translateY(-2px); }
+    .pin-error { color: #ff7a90; font-size: 13px; min-height: 20px; margin-bottom: 8px; }
+    .keypad { display: grid; grid-template-columns: repeat(3, 68px); gap: 12px; margin-top: 6px; }
+    .key-btn {
+      height: 58px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.08); color: #fff;
+      font-size: 22px; font-weight: 600; font-family: 'Prompt', sans-serif;
+      cursor: pointer; transition: all 0.12s;
+    }
+    .key-btn:active { transform: scale(0.92); background: rgba(255, 111, 165, 0.35); }
+    .key-btn.action { font-size: 16px; background: rgba(255, 111, 165, 0.2); }
+
+    /* Character Selection */
+    .char-cards { display: flex; gap: 14px; width: 100%; margin: 18px 0; }
+    .char-card {
+      flex: 1; padding: 16px 12px; border-radius: 24px;
+      background: rgba(255,255,255,0.07);
+      border: 2px solid rgba(255,255,255,0.14);
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      cursor: pointer; transition: all 0.22s;
+    }
+    .char-card:hover, .char-card.selected {
+      border-color: #ff79b0;
+      background: linear-gradient(180deg, rgba(255,111,165,0.28), rgba(255,111,165,0.08));
+      transform: translateY(-4px);
+      box-shadow: 0 12px 26px rgba(255, 92, 147, 0.28);
+    }
+    .char-avatar {
+      width: 84px; height: 84px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 10px; overflow: hidden;
+      border: 2.5px solid rgba(255,255,255,0.35);
+    }
+    .char-avatar.girl { background: linear-gradient(135deg, #ffe4ef, #bfdbfe); }
+    .char-avatar.boy { background: linear-gradient(135deg, #e2e8f0, #cbd5e1); }
+
+    .upload-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.1); border: 1px dashed rgba(255,175,215,0.6);
+      padding: 8px 14px; border-radius: 16px; font-size: 12px; color: #ffd4e8;
+      cursor: pointer; margin-bottom: 14px;
+    }
+
+    .btn-primary {
+      width: 100%; padding: 14px 20px; border-radius: 18px; border: none;
+      background: linear-gradient(135deg, #ff7eb3, #ff3e7f);
+      color: #fff; font-size: 16px; font-weight: 700; font-family: 'Prompt', sans-serif;
+      cursor: pointer; box-shadow: 0 8px 22px rgba(255, 62, 127, 0.4);
+      transition: transform 0.15s;
+    }
+    .btn-primary:active { transform: scale(0.96); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* HUD */
+    #hud {
+      position: absolute; inset: 0; z-index: 10; pointer-events: none;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 12px;
+    }
+    #hud.hidden { display: none; }
+    .hud-top { display: flex; flex-direction: column; gap: 8px; }
+    .hud-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .pill {
+      pointer-events: auto;
+      background: rgba(18, 12, 32, 0.74);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 180, 215, 0.25);
+      border-radius: 20px; padding: 6px 12px;
+      font-size: 12px; font-weight: 600;
+      display: flex; align-items: center; gap: 6px; color: #fff;
+    }
+    .pill-btn { cursor: pointer; }
+    .pill-btn:active { transform: scale(0.94); }
+
+    .quest-bar {
+      background: rgba(255, 92, 147, 0.22);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 145, 188, 0.45);
+      border-radius: 16px; padding: 8px 12px;
+      font-size: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .quest-text { flex: 1; line-height: 1.35; }
+
+    /* Side Photo Display */
+    #side-photo-card {
+      position: absolute; right: 10px; top: 118px; z-index: 12;
+      pointer-events: auto; cursor: pointer;
+      background: #fff; padding: 5px 5px 14px; border-radius: 8px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+      transform: rotate(3deg);
+      transition: transform 0.2s, opacity 0.3s;
+      display: none; text-align: center;
+    }
+    #side-photo-card.show { display: block; animation: popIn 0.35s ease; }
+    #side-photo-card:hover { transform: rotate(0deg) scale(1.06); }
+    #side-photo-img { width: 82px; height: auto; display: block; border-radius: 4px; }
+    #side-photo-cap { font-size: 9px; color: #be185d; font-weight: 700; margin-top: 3px; }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.7) translateX(30px); } to { opacity: 1; transform: rotate(3deg) scale(1); } }
+
+    /* Bottom Controls */
+    .hud-bottom { display: flex; align-items: flex-end; justify-content: space-between; padding-bottom: 6px; }
+    #joystick-zone {
+      pointer-events: auto;
+      width: 110px; height: 110px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid rgba(255, 182, 217, 0.35);
+      position: relative; touch-action: none;
+    }
+    #joystick-knob {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: linear-gradient(135deg, #ff8ec3, #ff4b8b);
+      box-shadow: 0 4px 12px rgba(255, 75, 139, 0.5);
+      position: absolute; left: 50%; top: 50%;
+      transform: translate(-50%, -50%); pointer-events: none;
+    }
+
+    .right-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+    #interact-btn {
+      pointer-events: auto;
+      padding: 13px 18px; border-radius: 22px; border: none;
+      background: linear-gradient(135deg, #ff85b3, #ff3d7f);
+      color: #fff; font-weight: 700; font-size: 14px; font-family: 'Prompt', sans-serif;
+      box-shadow: 0 6px 20px rgba(255, 61, 127, 0.55);
+      cursor: pointer; display: none; animation: bounce 1s infinite;
+    }
+    #interact-btn.visible { display: flex; align-items: center; gap: 6px; }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+    .mini-bag {
+      pointer-events: auto; display: flex; gap: 5px; flex-wrap: wrap;
+      justify-content: flex-end; max-width: 190px;
+    }
+    .bag-chip {
+      background: rgba(18, 12, 32, 0.72); border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 12px; padding: 3px 8px; font-size: 11px;
+    }
+
+    /* Fireworks Exit Overlay */
+    #fw-overlay {
+      position: absolute; inset: 0; z-index: 16; pointer-events: none;
+      display: none; flex-direction: column; justify-content: space-between; align-items: center;
+      padding: 88px 16px 28px;
+    }
+    #fw-overlay.show { display: flex; }
+    #fw-banner-text {
+      padding: 8px 18px; border-radius: 20px;
+      background: rgba(20, 8, 36, 0.75); border: 1px solid rgba(255, 165, 208, 0.55);
+      font-family: 'Mali', cursive; font-size: 16px; color: #ffd4e8;
+      text-shadow: 0 0 10px #ff4b8b;
+    }
+    #exit-fw-btn {
+      pointer-events: auto;
+      padding: 13px 26px; border-radius: 26px; border: 2px solid rgba(255, 200, 225, 0.7);
+      background: rgba(24, 12, 42, 0.85); color: #fff;
+      font-family: 'Prompt', sans-serif; font-size: 15px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(8px);
+    }
+    #exit-fw-btn:active { transform: scale(0.95); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: absolute; inset: 0; z-index: 30;
+      background: rgba(10, 6, 20, 0.78); backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal-card {
+      width: 100%; max-height: 92%; overflow-y: auto;
+      background: linear-gradient(170deg, #271738, #171026);
+      border: 1.5px solid rgba(255, 150, 198, 0.4);
+      border-radius: 26px; padding: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6); position: relative;
+    }
+    .modal-close {
+      position: absolute; top: 14px; right: 14px;
+      width: 32px; height: 32px; border-radius: 50%; border: none;
+      background: rgba(255,255,255,0.12); color: #fff; font-size: 16px; cursor: pointer;
+    }
+
+    /* Love Letter */
+    .letter-paper {
+      background: linear-gradient(180deg, #fff7fa, #ffe3ee);
+      color: #5c1e3c; border-radius: 20px; padding: 20px 18px;
+      text-align: center; box-shadow: inset 0 0 25px rgba(255, 130, 175, 0.25);
+      border: 2px dashed #ff8eb8; margin: 10px 0 16px;
+      max-height: 360px; overflow-y: auto;
+    }
+    .letter-paper h2 { font-family: 'Mali', cursive; font-size: 22px; margin: 8px 0; color: #d81b60; }
+    .letter-body { font-size: 13.5px; line-height: 1.75; text-align: left; color: #632442; }
+
+    /* Shop */
+    .shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .shop-item {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px; padding: 12px 10px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .shop-item .emoji { font-size: 28px; }
+    .shop-item .name { font-size: 13px; font-weight: 600; }
+    .shop-item .buy-btn {
+      width: 100%; padding: 6px; border-radius: 10px; border: none;
+      background: linear-gradient(135deg, #ff7eb3, #ff3e7f);
+      color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'Prompt', sans-serif;
+    }
+    .shop-item .buy-btn.owned { background: rgba(110, 231, 183, 0.25); color: #6ee7b7; }
+
+    /* Photo Booth */
+    .pb-preview-wrap { display: flex; justify-content: center; margin: 8px 0; }
+    #pb-canvas {
+      max-width: 100%; max-height: 250px; border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45); background: #fff;
+    }
+    .pb-tabs { display: flex; gap: 6px; margin: 6px 0; flex-wrap: wrap; }
+    .pb-tab {
+      flex: 1; min-width: 68px; padding: 7px 6px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.07); color: #fff; font-size: 11.5px; cursor: pointer; font-family: 'Prompt', sans-serif;
+    }
+    .pb-tab.active { background: #ff4b8b; border-color: #ff8ec3; font-weight: 700; }
+    .pose-row { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px; }
+    .pose-chip {
+      white-space: nowrap; padding: 6px 10px; border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08);
+      color: #fff; font-size: 11.5px; cursor: pointer; font-family: 'Prompt', sans-serif;
+    }
+    .pose-chip.active { background: #6366f1; border-color: #a5b4fc; font-weight: 700; }
+
+    .sticker-row { display: flex; gap: 8px; overflow-x: auto; padding: 6px 2px; }
+    .sticker-btn {
+      min-width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.08); font-size: 19px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    #toast {
+      position: absolute; top: 72px; left: 50%; transform: translateX(-50%);
+      z-index: 40; background: rgba(255, 75, 139, 0.92); color: #fff;
+      padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s; white-space: nowrap;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div id="phone-frame">
+    <canvas id="game-canvas"></canvas>
+    <input type="file" id="couple-photo-input" accept="image/*" style="display:none;" />
+
+    <div id="toast">ข้อความ</div>
+
+    <!-- FIREWORKS OVERLAY -->
+    <div id="fw-overlay">
+      <div id="fw-banner-text">✨ รักหมุเตชิต ✨</div>
+      <button id="exit-fw-btn">❌ ออกจากโหมดดูพลุ</button>
+    </div>
+
+    <!-- SCREEN 1: PASSCODE -->
+    <div class="screen" id="passcode-screen">
+      <div class="heart-badge">💌</div>
+      <h2 class="cute-font" style="margin:0; font-size:24px;">รหัสผ่านความรัก</h2>
+      <p style="margin:6px 0 0; font-size:13px; color:#e6b8d0;">ใส่รหัสลับ 6 หลักเพื่อเข้าสู่โลกของเรา</p>
+
+      <div class="pin-dots" id="pin-dots">
+        <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+        <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+      </div>
+      <div class="pin-error" id="pin-error"></div>
+
+      <div class="keypad">
+        <button class="key-btn" data-key="1">1</button>
+        <button class="key-btn" data-key="2">2</button>
+        <button class="key-btn" data-key="3">3</button>
+        <button class="key-btn" data-key="4">4</button>
+        <button class="key-btn" data-key="5">5</button>
+        <button class="key-btn" data-key="6">6</button>
+        <button class="key-btn" data-key="7">7</button>
+        <button class="key-btn" data-key="8">8</button>
+        <button class="key-btn" data-key="9">9</button>
+        <button class="key-btn action" id="pin-clear">ล้าง</button>
+        <button class="key-btn" data-key="0">0</button>
+        <button class="key-btn action" id="pin-del">⌫</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 2: CHARACTER SELECT -->
+    <div class="screen hidden" id="char-screen">
+      <h2 class="cute-font" style="margin:0; font-size:25px;">เลือกตัวละครของคุณ</h2>
+      <p style="margin:6px 0 0; font-size:13px; color:#e6b8d0; text-align:center;">
+        เลือกเล่นเป็นใคร เพื่อเดินไปหาคนรักและทำภารกิจสุดโรแมนติก
+      </p>
+
+      <div class="char-cards">
+        <div class="char-card" id="pick-ing">
+          <div class="char-avatar girl">
+            <svg viewBox="0 0 100 100" width="84" height="84">
+              <!-- Black twin tails -->
+              <ellipse cx="20" cy="66" rx="12" ry="24" fill="#1d1b1f"/>
+              <ellipse cx="80" cy="66" rx="12" ry="24" fill="#1d1b1f"/>
+              <!-- Blue polka bows -->
+              <ellipse cx="22" cy="40" rx="10" ry="6" transform="rotate(-20 22 40)" fill="#7dd3fc"/>
+              <circle cx="20" cy="39" r="1.5" fill="#fff"/>
+              <ellipse cx="78" cy="40" rx="10" ry="6" transform="rotate(20 78 40)" fill="#7dd3fc"/>
+              <circle cx="80" cy="39" r="1.5" fill="#fff"/>
+              <!-- Dress -->
+              <path d="M26 100 Q32 72 50 72 Q68 72 74 100 Z" fill="#93c5fd"/>
+              <rect x="40" y="75" width="20" height="22" rx="4" fill="#fff"/>
+              <path d="M36 73 Q50 82 64 73" fill="#fff"/>
+              <!-- Head -->
+              <circle cx="50" cy="48" r="24" fill="#ffe6d8"/>
+              <!-- Black hair & forehead bangs -->
+              <path d="M24 46 Q24 18 50 18 Q76 18 76 46 Q68 34 50 35 Q32 34 24 46 Z" fill="#1d1b1f"/>
+              <!-- Eyes & Pink Cheeks & Smile -->
+              <circle cx="41" cy="51" r="4" fill="#b84a62"/>
+              <circle cx="59" cy="51" r="4" fill="#b84a62"/>
+              <circle cx="42" cy="49.5" r="1.3" fill="#fff"/>
+              <circle cx="60" cy="49.5" r="1.3" fill="#fff"/>
+              <ellipse cx="35" cy="56" rx="4.2" ry="2.3" fill="#ff9ebb"/>
+              <ellipse cx="65" cy="56" rx="4.2" ry="2.3" fill="#ff9ebb"/>
+              <path d="M46 60 Q50 64 54 60" stroke="#d81b60" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div style="font-size:18px; font-weight:700;">อิง (ผู้หญิง)</div>
+          <div style="font-size:12px; color:#f7bfd9; margin-top:4px;">เดินไปหา "เตชิต"</div>
+        </div>
+        <div class="char-card" id="pick-teachit">
+          <div class="char-avatar boy">
+            <svg viewBox="0 0 100 100" width="84" height="84">
+              <!-- Dark shirt -->
+              <path d="M28 100 Q32 72 50 72 Q68 72 72 100 Z" fill="#2d373c"/>
+              <path d="M40 72 L50 82 L60 72" fill="#1e293b"/>
+              <!-- Ears -->
+              <circle cx="24" cy="52" r="5" fill="#ffd9c0"/>
+              <circle cx="76" cy="52" r="5" fill="#ffd9c0"/>
+              <!-- Head -->
+              <circle cx="50" cy="48" r="24" fill="#ffe2cc"/>
+              <!-- Dark swept hair + bangs -->
+              <path d="M24 46 Q24 16 52 16 Q76 18 76 46 Q68 32 54 34 L46 42 L40 35 L32 42 Z" fill="#262426"/>
+              <!-- Eyes & Pink Cheeks & Smile -->
+              <circle cx="40" cy="51" r="4.2" fill="#1a1215"/>
+              <circle cx="60" cy="51" r="4.2" fill="#1a1215"/>
+              <circle cx="41" cy="49.5" r="1.3" fill="#fff"/>
+              <circle cx="61" cy="49.5" r="1.3" fill="#fff"/>
+              <ellipse cx="34" cy="57" rx="4.5" ry="2.5" fill="#ff8fab" opacity="0.85"/>
+              <ellipse cx="66" cy="57" rx="4.5" ry="2.5" fill="#ff8fab" opacity="0.85"/>
+              <path d="M45 60 Q50 65 55 60" stroke="#451a03" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div style="font-size:18px; font-weight:700;">เตชิต (ผู้ชาย)</div>
+          <div style="font-size:12px; color:#b8dcff; margin-top:4px;">เดินไปหา "อิง"</div>
+        </div>
+      </div>
+
+      <label class="upload-pill" for="couple-photo-input" id="upload-label-start">
+        🖼️ เลือกรูปคู่ของเรา (สำหรับแสดงบนพลุกรอบสี่เหลี่ยม)
+      </label>
+
+      <button class="btn-primary" id="start-game-btn" disabled>เริ่มเดินทางความรัก 💖</button>
+    </div>
+
+    <!-- IN-GAME HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="hud-row">
+          <div class="pill">💗 <span id="coin-count">500</span> เหรียญ</div>
+          <div style="display:flex; gap:6px;">
+            <button class="pill pill-btn" id="cam-toggle-btn">🎥 มุมมองผู้เล่น</button>
+            <button class="pill pill-btn" id="bgm-btn">🔇 เพลง</button>
+          </div>
+        </div>
+        <div class="quest-bar">
+          <div class="quest-text" id="quest-text">📍 ภารกิจ: เดินไปหาแฟนเพื่อเอาจดหมายรัก</div>
+          <div id="compass-dir" style="font-size:18px;">🧭</div>
+        </div>
+      </div>
+
+      <!-- SIDE PHOTO PREVIEW -->
+      <div id="side-photo-card" title="กดเพื่อดู/ตกแต่งรูปโฟโต้บูธอีกครั้ง">
+        <img id="side-photo-img" alt="รูปคู่โฟโต้บูธ" />
+        <div id="side-photo-cap">อิง ❤️ เตชิต</div>
+      </div>
+
+      <div class="hud-bottom">
+        <div id="joystick-zone"><div id="joystick-knob"></div></div>
+        <div class="right-actions">
+          <button id="interact-btn">💬 โต้ตอบ</button>
+          <div class="mini-bag" id="mini-bag"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: LOVE LETTER -->
+    <div class="modal-backdrop hidden" id="letter-modal">
+      <div class="modal-card">
+        <div style="text-align:center; font-size:38px;">💌</div>
+        <h3 class="cute-font" style="text-align:center; margin:4px 0 8px;">จดหมายรักจากอิงถึงเตชิต</h3>
+        <div class="letter-paper">
+          <div style="font-size:14px; color:#9c4268;">ถึง หมุอ้วนคนเก่งของอิง...</div>
+          <h2>"อิงรักหมุอ้วนเตชิต"</h2>
+          <div class="letter-body">
+            ขอบคุณนะหมูอ้วนที่คอยอยู่ข้างๆ อิงมาตลอด ไม่ว่าวันไหนจะเหนื่อย จะงอแง หรือจะมีเรื่องไม่สบายใจ แค่ได้อยู่ใกล้ๆ เตชิต ได้เห็นรอยยิ้มและเสียงหัวเราะของหมูอ้วน อิงก็รู้สึกอบอุ่นใจที่สุดเลย 💕<br><br>
+            ทุกช่วงเวลาที่เราได้เดินไปด้วยกัน ได้ถ่ายรูปคู่ตลกๆ น่ารักๆ ได้กินของอร่อยด้วยกัน มันเป็นความทรงจำที่อิงอยากเก็บไว้ตลอดไปเลยนะ ขอบคุณที่คอยตามใจ คอยดูแล และรักอิงมากขนาดนี้ 🐷💗<br><br>
+            อิงสัญญาว่าจะอยู่ข้างๆ หมูอ้วนเตชิตแบบนี้ไปนานๆ จะรักและดูแลกันให้ดีที่สุด วันนี้เราไปจับมือกันเดินเที่ยวงาน ซื้อของน่ารักๆ ถ่ายรูปโฟโต้บูธ แล้วไปลอยโคมดูพลุด้วยกันนะ... รักหมุอ้วนเตชิตที่สุดในโลกเลย! 💖✨
+          </div>
+        </div>
+        <button class="btn-primary" id="close-letter-btn">จับมือกันเดินเที่ยวเลย 🤝💖</button>
+      </div>
+    </div>
+
+    <!-- MODAL: SHOP -->
+    <div class="modal-backdrop hidden" id="shop-modal">
+      <div class="modal-card">
+        <button class="modal-close" id="close-shop-btn">✕</button>
+        <h3 class="cute-font" style="margin:0;" id="shop-title">🛍️ ร้านค้าน่ารัก</h3>
+        <p style="font-size:12px; color:#e6b8d0; margin:4px 0 0;" id="shop-sub">เลือกซื้อของให้แฟนและตัวคุณ</p>
+        <div class="shop-grid" id="shop-grid"></div>
+      </div>
+    </div>
+
+    <!-- MODAL: PHOTO BOOTH -->
+    <div class="modal-backdrop hidden" id="pb-modal">
+      <div class="modal-card">
+        <button class="modal-close" id="close-pb-btn">✕</button>
+        <h3 class="cute-font" style="margin:0; text-align:center;">📸 ตู้โฟโต้บูธคู่รัก</h3>
+
+        <div class="pb-tabs">
+          <button class="pb-tab active" data-layout="2">แบบ 2 ช่อง</button>
+          <button class="pb-tab" data-layout="1">แบบ 1 ช่อง</button>
+        </div>
+
+        <div class="pb-preview-wrap">
+          <canvas id="pb-canvas" width="320" height="440"></canvas>
+        </div>
+
+        <div style="font-size:11.5px; color:#e6b8d0; margin-bottom:4px;">เลือกท่าโพสต์ (กดเพื่อถ่ายท่านี้):</div>
+        <div class="pose-row" id="pose-row">
+          <button class="pose-chip active" data-pose="0">🫂 กอดคอซบไหล่</button>
+          <button class="pose-chip" data-pose="1">✌️ ชูนิ้วเอียงหัว</button>
+          <button class="pose-chip" data-pose="2">😘 จุ๊บแก้ม</button>
+          <button class="pose-chip" data-pose="3">🫶 มือหัวใจตรงกลาง</button>
+          <button class="pose-chip" data-pose="4">🤗 กอดเอวซบไหล่</button>
+          <button class="pose-chip" data-pose="5">💖 แก้มหัวใจคู่</button>
+        </div>
+
+        <div style="display:flex; gap:8px; margin:8px 0;">
+          <button class="btn-primary" id="pb-shoot-btn" style="padding:9px; font-size:13.5px;">📸 สุ่ม 2 ท่าน่ารัก & ถ่ายใหม่</button>
+        </div>
+
+        <div style="font-size:11.5px; color:#e6b8d0;">เลือกสไตล์กรอบรูป:</div>
+        <div class="pb-tabs" id="pb-frames">
+          <button class="pb-tab active" data-frame="pastel">พาสเทลโบว์ 🎀</button>
+          <button class="pb-tab" data-frame="pink">ชมพูหวาน</button>
+          <button class="pb-tab" data-frame="night">ราตรีดาว</button>
+          <button class="pb-tab" data-frame="piggy">หมูอ้วน</button>
+        </div>
+
+        <div style="font-size:11.5px; color:#e6b8d0; margin-top:4px;">ของตกแต่งกรอบเพิ่ม:</div>
+        <div class="sticker-row">
+          <button class="sticker-btn" data-st="🎀">🎀</button>
+          <button class="sticker-btn" data-st="🐷">🐷</button>
+          <button class="sticker-btn" data-st="💖">💖</button>
+          <button class="sticker-btn" data-st="✨">✨</button>
+          <button class="sticker-btn" data-st="I Love You" style="font-size:11px; padding:0 8px; width:auto;">I Love You</button>
+          <button class="sticker-btn" data-st="อิง❤️เตชิต" style="font-size:11px; padding:0 8px; width:auto;">อิง❤️เตชิต</button>
+          <button class="sticker-btn" id="clear-stickers" style="font-size:11px; padding:0 8px; width:auto;">ล้าง</button>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button class="btn-primary" id="pb-save-btn" style="background:linear-gradient(135deg,#38bdf8,#6366f1); padding:10px; font-size:13.5px;">💾 บันทึกรูป</button>
+          <button class="btn-primary" id="pb-done-btn" style="padding:10px; font-size:13.5px;">✨ ติดโชว์ข้างจอ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: LANTERN & FIREWORKS -->
+    <div class="modal-backdrop hidden" id="pier-modal">
+      <div class="modal-card" style="text-align:center;">
+        <button class="modal-close" id="close-pier-btn">✕</button>
+        <div style="font-size:44px;">🏮🎆</div>
+        <h3 class="cute-font" style="margin:6px 0;">ท่าน้ำลอยโคม & จุดพลุ</h3>
+        <p id="pier-desc" style="font-size:13px; color:#e6b8d0; line-height:1.5;">
+          ปล่อยโคมลอยอธิษฐานคู่กัน และจุดพลุรูปคู่กรอบสี่เหลี่ยม + ข้อความบอกรักกลางท้องฟ้า!
+        </p>
+        <label class="upload-pill" for="couple-photo-input" id="upload-label-pier" style="margin:6px auto 14px;">
+          🖼️ เปลี่ยน/เลือกรูปคู่ใส่ในพลุกรอบสี่เหลี่ยม
+        </label>
+        <button class="btn-primary" id="launch-finale-btn">ปล่อยโคม & จุดพลุบอกรัก! ✨</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+  (() => {
+    // =========================================================
+    // 1. AUDIO SYNTH
+    // =========================================================
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let actx = null, bgmPlaying = false, bgmTimer = null;
+
+    function initAudio() {
+      if (!actx) actx = new AudioCtx();
+      if (actx.state === 'suspended') actx.resume();
+    }
+    function playTone(freq, dur = 0.15, type = 'sine', vol = 0.08) {
+      try {
+        initAudio();
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = type; o.frequency.setValueAtTime(freq, actx.currentTime);
+        g.gain.setValueAtTime(vol, actx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+        o.connect(g); g.connect(actx.destination);
+        o.start(); o.stop(actx.currentTime + dur);
+      } catch (e) {}
+    }
+    function playShutter() {
+      playTone(900, 0.05, 'square', 0.06);
+      setTimeout(() => playTone(1200, 0.07, 'triangle', 0.06), 60);
+    }
+    function playFireworkPop() {
+      playTone(130 + Math.random() * 140, 0.25, 'sawtooth', 0.05);
+      setTimeout(() => playTone(520 + Math.random() * 640, 0.3, 'sine', 0.04), 70);
+    }
+    function toggleBGM() {
+      const btn = document.getElementById('bgm-btn');
+      bgmPlaying = !bgmPlaying;
+      btn.textContent = bgmPlaying ? '🎵 เพลง' : '🔇 เพลง';
+      if (bgmPlaying) {
+        initAudio();
+        const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 783.99];
+        let idx = 0;
+        bgmTimer = setInterval(() => {
+          if (!bgmPlaying) return;
+          playTone(notes[idx % notes.length], 0.45, 'triangle', 0.045);
+          idx++;
+        }, 480);
+      } else clearInterval(bgmTimer);
+    }
+
+    // =========================================================
+    // 2. COUPLE PHOTO FOR FIREWORK
+    // =========================================================
+    let customPhotoImg = null;
+    try {
+      const saved = localStorage.getItem('ing_teachit_couple_photo');
+      if (saved) {
+        const im = new Image();
+        im.onload = () => {
+          customPhotoImg = im;
+          document.getElementById('upload-label-start').textContent = '✅ โหลดรูปคู่แล้ว (กดเพื่อเปลี่ยน)';
+          document.getElementById('upload-label-pier').textContent = '✅ ใช้รูปคู่ของคุณในพลุแล้ว (กดเพื่อเปลี่ยน)';
+        };
+        im.src = saved;
+      }
+    } catch (e) {}
+
+    document.getElementById('couple-photo-input').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const im = new Image();
+        im.onload = () => {
+          customPhotoImg = im;
+          try { localStorage.setItem('ing_teachit_couple_photo', ev.target.result); } catch (err) {}
+          document.getElementById('upload-label-start').textContent = '✅ เลือกรูปคู่เรียบร้อย! (กดเพื่อเปลี่ยน)';
+          document.getElementById('upload-label-pier').textContent = '✅ เลือกรูปคู่เรียบร้อย! (กดเพื่อเปลี่ยน)';
+          showToast('บันทึกรูปคู่สำหรับพลุกรอบสี่เหลี่ยมแล้ว! 💖');
+        };
+        im.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function buildFramedCouplePhotoTexture() {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff0f6'; ctx.fillRect(0, 0, 512, 512);
+
+      if (customPhotoImg) {
+        const size = Math.min(customPhotoImg.width, customPhotoImg.height);
+        const sx = (customPhotoImg.width - size) / 2, sy = (customPhotoImg.height - size) / 2;
+        ctx.drawImage(customPhotoImg, sx, sy, size, size, 24, 24, 464, 464);
+      } else {
+        const bgGrad = ctx.createLinearGradient(0, 0, 512, 512);
+        bgGrad.addColorStop(0, '#f8e9ec'); bgGrad.addColorStop(1, '#e6d8e8');
+        ctx.fillStyle = bgGrad; ctx.fillRect(24, 24, 464, 464);
+        ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.ellipse(340, 440, 125, 130, 0, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#f1c2a0'; ctx.beginPath(); ctx.ellipse(325, 225, 76, 90, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1e1b24'; ctx.beginPath(); ctx.ellipse(325, 152, 74, 42, 0, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#5c4033'; ctx.beginPath(); ctx.arc(265, 155, 24, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(385, 155, 24, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#6f4e37'; ctx.beginPath(); ctx.ellipse(325, 248, 30, 20, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#2b1d14'; ctx.beginPath(); ctx.ellipse(325, 240, 11, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.ellipse(175, 450, 130, 145, 0, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#f3c6a8'; ctx.beginPath(); ctx.ellipse(175, 275, 74, 82, -0.08, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1e1b24'; ctx.beginPath(); ctx.ellipse(175, 218, 80, 56, -0.08, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#5c4033'; ctx.beginPath(); ctx.arc(110, 208, 25, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(235, 205, 25, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#6f4e37'; ctx.beginPath(); ctx.ellipse(180, 298, 28, 19, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#2b1d14'; ctx.beginPath(); ctx.ellipse(180, 290, 11, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = 'rgba(255, 120, 165, 0.55)';
+        ctx.beginPath(); ctx.arc(138, 285, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(216, 282, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(285, 232, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(365, 232, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        for (let i = 0; i < 110; i++) ctx.fillRect(90 + Math.random() * 310, 140 + Math.random() * 190, 3, 3);
+      }
+
+      ctx.strokeStyle = '#ff6fa5'; ctx.lineWidth = 18; ctx.strokeRect(12, 12, 488, 488);
+      ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 6; ctx.strokeRect(22, 22, 468, 468);
+      ctx.fillStyle = 'rgba(255, 62, 127, 0.85)'; ctx.fillRect(126, 444, 260, 40);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 24px Mali, Prompt, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('อิง ❤️ เตชิต', 256, 472);
+      const tex = new THREE.CanvasTexture(c); tex.needsUpdate = true;
+      return tex;
+    }
+
+    // =========================================================
+    // 3. PASSCODE & CHARACTER SELECT
+    // =========================================================
+    const SECRET_CODE = '190769';
+    let pinInput = '';
+    const pinDots = document.querySelectorAll('.pin-dot'), pinErr = document.getElementById('pin-error');
+
+    function updatePinUI() {
+      pinDots.forEach((d, i) => {
+        if (i < pinInput.length) { d.textContent = '❤'; d.classList.add('filled'); }
+        else { d.textContent = ''; d.classList.remove('filled'); }
+      });
+    }
+    function handlePinDigit(digit) {
+      playTone(620, 0.08);
+      if (pinInput.length >= 6) return;
+      pinInput += digit; pinErr.textContent = ''; updatePinUI();
+      if (pinInput.length === 6) {
+        if (pinInput === SECRET_CODE) {
+          playTone(784, 0.14); setTimeout(() => playTone(1046, 0.25), 110);
+          setTimeout(() => {
+            document.getElementById('passcode-screen').classList.add('hidden');
+            document.getElementById('char-screen').classList.remove('hidden');
+          }, 260);
+        } else {
+          playTone(200, 0.25, 'sawtooth', 0.06);
+          pinErr.textContent = 'รหัสไม่ถูกต้อง ลองใหม่อีกครั้งนะ 💕';
+          setTimeout(() => { pinInput = ''; updatePinUI(); }, 450);
+        }
+      }
+    }
+    document.querySelectorAll('.key-btn[data-key]').forEach(b => b.addEventListener('click', () => handlePinDigit(b.dataset.key)));
+    document.getElementById('pin-clear').addEventListener('click', () => { playTone(400, 0.07); pinInput = ''; pinErr.textContent = ''; updatePinUI(); });
+    document.getElementById('pin-del').addEventListener('click', () => { playTone(400, 0.07); pinInput = pinInput.slice(0, -1); updatePinUI(); });
+
+    let selectedRole = null;
+    const pickIng = document.getElementById('pick-ing'), pickTeachit = document.getElementById('pick-teachit'), startBtn = document.getElementById('start-game-btn');
+    pickIng.addEventListener('click', () => { playTone(700, 0.1); selectedRole = 'ing'; pickIng.classList.add('selected'); pickTeachit.classList.remove('selected'); startBtn.disabled = false; });
+    pickTeachit.addEventListener('click', () => { playTone(580, 0.1); selectedRole = 'teachit'; pickTeachit.classList.add('selected'); pickIng.classList.remove('selected'); startBtn.disabled = false; });
+    startBtn.addEventListener('click', () => {
+      playTone(880, 0.2);
+      document.getElementById('char-screen').classList.add('hidden');
+      document.getElementById('hud').classList.remove('hidden');
+      startWorld(selectedRole);
+    });
+
+    // =========================================================
+    // 4. GAME STATE
+    // =========================================================
+    const state = {
+      started: false, role: 'ing', coins: 500,
+      hasLetter: false, holdingHands: false, hasLantern: false,
+      tookPhoto: false, watchedFireworks: false,
+      cameraMode: 'third', camYaw: 0, camPitch: 0.32, inventory: []
+    };
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg; toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
+    }
+    function updateHUD() {
+      document.getElementById('coin-count').textContent = state.coins;
+      const partnerName = state.role === 'ing' ? 'เตชิต' : 'อิง';
+      const qt = document.getElementById('quest-text');
+      if (!state.hasLetter) qt.textContent = `📍 ภารกิจ 1: เดินไปหา "${partnerName}" ที่ซุ้มหัวใจ เพื่อเอาจดหมายรัก`;
+      else if (!state.tookPhoto && !state.hasLantern) qt.textContent = `📍 ภารกิจ 2: จับมือกันไปถ่ายรูปตู้โฟโต้บูธ 📸 และแวะซื้อโคมลอย 🏮`;
+      else if (!state.hasLantern) qt.textContent = `📍 ภารกิจ 3: แวะร้านโคมลอย 🏮 เพื่อซื้อโคมลอยไปลอยด้วยกัน`;
+      else if (!state.watchedFireworks) qt.textContent = `📍 ภารกิจ 4: เดินไปท่าน้ำ 🎆 เพื่อปล่อยโคมลอยและดูพลุบอกรัก!`;
+      else qt.textContent = `💖 สำเร็จครบทุกภารกิจ! เดินเล่น ช้อปปิ้ง หรือจุดพลุซ้ำได้ตลอด`;
+      document.getElementById('mini-bag').innerHTML = state.inventory.map(it => `<div class="bag-chip">${it.emoji} ${it.short}</div>`).join('');
+    }
+
+    // =========================================================
+    // 5. THREE.JS SCENE
+    // =========================================================
+    const frameEl = document.getElementById('phone-frame'), canvas = document.getElementById('game-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b081c);
+    scene.fog = new THREE.FogExp2(0x130c29, 0.015);
+
+    const camera = new THREE.PerspectiveCamera(60, 9 / 16, 0.1, 180);
+    const pbCamera = new THREE.PerspectiveCamera(38, 320 / 210, 0.1, 60);
+
+    function resizeRenderer() {
+      const w = frameEl.clientWidth, h = frameEl.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resizeRenderer);
+    resizeRenderer();
+
+    function getFloorHeight(x, z) {
+      if (Math.abs(x) <= 2.85 && z <= -15.3 && z >= -25.6) return 0.36;
+      return 0.03;
+    }
+
+    scene.add(new THREE.AmbientLight(0xd9c2ff, 0.78));
+    const moonLight = new THREE.DirectionalLight(0xffe6f2, 0.85);
+    moonLight.position.set(14, 26, 12); moonLight.castShadow = true; scene.add(moonLight);
+
+    const starGeo = new THREE.BufferGeometry(), starPos = [];
+    for (let i = 0; i < 650; i++) starPos.push((Math.random() - 0.5) * 140, 12 + Math.random() * 55, (Math.random() - 0.5) * 140);
+    starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
+    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffeef8, size: 0.35, transparent: true, opacity: 0.85 })));
+
+    const moonMesh = new THREE.Mesh(new THREE.SphereGeometry(3.2, 24, 24), new THREE.MeshBasicMaterial({ color: 0xfff3c4 }));
+    moonMesh.position.set(-18, 28, -42); scene.add(moonMesh);
+
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshStandardMaterial({ color: 0x1a2833, roughness: 0.95 }));
+    ground.rotation.x = -Math.PI / 2; scene.add(ground);
+
+    const pathMat = new THREE.MeshStandardMaterial({ color: 0x3b2d4a, roughness: 0.85 });
+    const mainPath = new THREE.Mesh(new THREE.PlaneGeometry(5, 44), pathMat); mainPath.rotation.x = -Math.PI / 2; mainPath.position.set(0, 0.025, -4); scene.add(mainPath);
+    const crossPath = new THREE.Mesh(new THREE.PlaneGeometry(34, 4.5), pathMat); crossPath.rotation.x = -Math.PI / 2; crossPath.position.set(0, 0.028, 0); scene.add(crossPath);
+
+    const lake = new THREE.Mesh(new THREE.PlaneGeometry(90, 32), new THREE.MeshStandardMaterial({ color: 0x0f2547, metalness: 0.65, roughness: 0.25 }));
+    lake.rotation.x = -Math.PI / 2; lake.position.set(0, 0.03, -34); scene.add(lake);
+
+    const pier = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.36, 10.2), new THREE.MeshStandardMaterial({ color: 0x6d4534, roughness: 0.8 }));
+    pier.position.set(0, 0.18, -20.5); scene.add(pier);
+
+    function makeSignSprite(text, bg = '#ff4b8b') {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(16, 20, 480, 88, 44); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 42px Prompt, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 256, 66);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
+      sp.scale.set(4.4, 1.1, 1); return sp;
+    }
+
+    function makeZoneRing(x, z, color = 0xff6fa5, radius = 2.0, y = 0.06) {
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(radius - 0.18, radius, 32),
+        new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: true, opacity: 0.8 })
+      );
+      ring.rotation.x = -Math.PI / 2; ring.position.set(x, y, z); scene.add(ring);
+      return ring;
+    }
+
+    function addLamppost(x, z) {
+      const g = new THREE.Group();
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 3.6, 8), new THREE.MeshStandardMaterial({ color: 0x2b2538 }));
+      pole.position.y = 1.8; g.add(pole);
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffd28a }));
+      bulb.position.y = 3.7; g.add(bulb);
+      const light = new THREE.PointLight(0xffb86b, 0.8, 10); light.position.y = 3.6; g.add(light);
+      g.position.set(x, 0, z); scene.add(g);
+    }
+    [[-4, 12], [4, 12], [-4, 4], [4, 4], [-4, -8], [4, -8], [-12, 3], [12, 3]].forEach(([x, z]) => addLamppost(x, z));
+
+    function addTree(x, z) {
+      const g = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 1.8, 8), new THREE.MeshStandardMaterial({ color: 0x4d3228 }));
+      trunk.position.y = 0.9; g.add(trunk);
+      const leaves = new THREE.Mesh(new THREE.ConeGeometry(1.4, 2.8, 8), new THREE.MeshStandardMaterial({ color: 0x224c47, roughness: 0.8 }));
+      leaves.position.y = 2.6; g.add(leaves);
+      const blossom = new THREE.Mesh(new THREE.SphereGeometry(0.95, 10, 10), new THREE.MeshStandardMaterial({ color: 0xff85b3, emissive: 0x3b0b20 }));
+      blossom.position.y = 2.9; g.add(blossom);
+      g.position.set(x, 0, z); scene.add(g);
+    }
+    [[-14, -12], [14, -12], [-18, 8], [18, 8], [-9, 16], [9, 16], [-16, -2]].forEach(([x, z]) => addTree(x, z));
+
+    // Landmarks & Shops
+    const gazebo = new THREE.Group(); gazebo.position.set(0, 0, -6);
+    const archMat = new THREE.MeshStandardMaterial({ color: 0xff77aa, emissive: 0x4a0b28 });
+    const p1 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 3.4), archMat); p1.position.set(-1.8, 1.7, 0);
+    const p2 = p1.clone(); p2.position.set(1.8, 1.7, 0);
+    const topBar = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.35, 0.4), archMat); topBar.position.set(0, 3.4, 0);
+    gazebo.add(p1, p2, topBar);
+    const gazeboSign = makeSignSprite('💌 จุดนัดพบ & จดหมายรัก', '#e11d74'); gazeboSign.position.set(0, 4.4, 0); gazebo.add(gazeboSign);
+    scene.add(gazebo);
+    const partnerRing = makeZoneRing(0, -6, 0xff4b8b, 2.3);
+
+    const booth = new THREE.Group(); booth.position.set(-10, 0, 0);
+    const boothBody = new THREE.Mesh(new THREE.BoxGeometry(3.8, 3.6, 2.8), new THREE.MeshStandardMaterial({ color: 0xff94c2 }));
+    boothBody.position.y = 1.8; booth.add(boothBody);
+    const boothBackdrop = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.0), new THREE.MeshBasicMaterial({ color: 0x1b2848 }));
+    boothBackdrop.position.set(0, 1.7, 1.42); booth.add(boothBackdrop);
+    const boothSign = makeSignSprite('📸 ตู้โฟโต้บูธ', '#db2777'); boothSign.position.set(0, 4.4, 0); booth.add(boothSign);
+    scene.add(booth);
+    makeZoneRing(-10, 2.8, 0xf472b6, 2.0);
+
+    const pbCenterHeart = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), new THREE.MeshBasicMaterial({ color: 0xff4b8b }));
+    pbCenterHeart.position.set(-10, 1.08, 2.25); pbCenterHeart.visible = false; scene.add(pbCenterHeart);
+
+    function createStall(x, z, roofColor, title, signBg) {
+      const g = new THREE.Group(); g.position.set(x, 0, z);
+      const counter = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.2, 2.0), new THREE.MeshStandardMaterial({ color: 0x7c4d3a }));
+      counter.position.y = 0.6; g.add(counter);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(2.8, 1.4, 4), new THREE.MeshStandardMaterial({ color: roofColor }));
+      roof.position.y = 3.5; roof.rotation.y = Math.PI / 4; g.add(roof);
+      [-1.5, 1.5].forEach(px => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3), new THREE.MeshStandardMaterial({ color: 0xffe4c4 }));
+        post.position.set(px, 1.5, 0.8); g.add(post);
+      });
+      const sign = makeSignSprite(title, signBg); sign.position.set(0, 4.7, 0); g.add(sign);
+      scene.add(g); return g;
+    }
+    createStall(10, -3, 0xff6b9d, '🛍️ ร้านของขวัญน่ารัก', '#ec4899'); makeZoneRing(10, -0.2, 0xfb7185, 2.0);
+    const lanternStall = createStall(10, -11, 0xf59e0b, '🏮 ร้านขายโคมลอย', '#d97706');
+    for (let i = -1; i <= 1; i++) {
+      const miniL = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.45, 8), new THREE.MeshBasicMaterial({ color: 0xffb74d }));
+      miniL.position.set(i * 0.9, 2.5, 0.9); lanternStall.add(miniL);
+    }
+    makeZoneRing(10, -8.2, 0xfbbf24, 2.0);
+    createStall(-10, -10, 0x8b5cf6, '🌸 ร้านดอกไม้ & ขนม', '#7c3aed'); makeZoneRing(-10, -7.2, 0xa78bfa, 2.0);
+
+    const pierSign = makeSignSprite('🎆 จุดลอยโคม & จุดพลุ', '#6366f1'); pierSign.position.set(0, 3.2, -24.5); scene.add(pierSign);
+    makeZoneRing(0, -23, 0x38bdf8, 2.3, 0.38);
+
+    const heartCollectibles = [];
+    [[-6, 8], [6, 8], [-5, -14], [5, -14], [-14, -4], [14, 4]].forEach(([x, z]) => {
+      const h = new THREE.Mesh(new THREE.OctahedronGeometry(0.4, 0), new THREE.MeshBasicMaterial({ color: 0xff5c93 }));
+      h.position.set(x, 1.0, z); scene.add(h);
+      heartCollectibles.push({ mesh: h, collected: false });
+    });
+
+    // =========================================================
+    // 6. CUSTOM 3D CHARACTERS (GIRL BLACK HAIR + SHORTER, BOY PINK CHEEKS)
+    // =========================================================
+    function makePolkaBow(colorHex) {
+      const bowGroup = new THREE.Group();
+      const bowMat = new THREE.MeshStandardMaterial({ color: colorHex });
+      const dotMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const loopL = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), bowMat);
+      loopL.scale.set(1.2, 0.75, 0.55); loopL.position.set(-0.09, 0.03, 0); loopL.rotation.z = 0.35;
+      const loopR = loopL.clone(); loopR.position.x = 0.09; loopR.rotation.z = -0.35;
+      const knot = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), bowMat);
+      const ribL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, 0.04), bowMat);
+      ribL.position.set(-0.06, -0.09, 0); ribL.rotation.z = 0.25;
+      const ribR = ribL.clone(); ribR.position.x = 0.06; ribR.rotation.z = -0.25;
+      const d1 = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 6), dotMat); d1.position.set(-0.1, 0.03, 0.06);
+      const d2 = d1.clone(); d2.position.set(0.1, 0.03, 0.06);
+      bowGroup.add(loopL, loopR, knot, ribL, ribR, d1, d2);
+      return bowGroup;
+    }
+
+    function createCharacter(isGirl) {
+      const root = new THREE.Group();
+      // Girl is slightly shorter than the boy!
+      if (isGirl) root.scale.setScalar(0.91);
+
+      const skinMat = new THREE.MeshStandardMaterial({ color: isGirl ? 0xffe6d8 : 0xffdfca });
+      // Girl: Black Hair (0x1b191d), Boy: Dark Charcoal Hair (0x262426)
+      const hairMat = new THREE.MeshStandardMaterial({ color: isGirl ? 0x1b191d : 0x262426 });
+
+      const headGroup = new THREE.Group();
+      headGroup.position.y = 1.66;
+      headGroup.add(new THREE.Mesh(new THREE.SphereGeometry(0.42, 22, 22), skinMat));
+
+      const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.44, 18, 18, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
+      hairTop.position.y = 0.05; headGroup.add(hairTop);
+
+      // Forehead Bangs (หน้าม้าอยู่ตรงหน้าผาก)
+      const bangsGroup = new THREE.Group();
+      if (isGirl) {
+        for (let i = -3; i <= 3; i++) {
+          const strand = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.17, 0.08), hairMat);
+          const angle = i * 0.16;
+          strand.position.set(Math.sin(angle) * 0.37, 0.19, Math.cos(angle) * 0.38);
+          strand.rotation.y = angle; strand.rotation.x = -0.18;
+          bangsGroup.add(strand);
+        }
+        [-0.36, 0.36].forEach(sx => {
+          const lock = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.04, 0.52, 8), hairMat);
+          lock.position.set(sx, -0.06, 0.18); headGroup.add(lock);
+        });
+        // Black Wavy Twin-Tails + 2 Light Blue Polka-Dot Bows
+        [-1, 1].forEach(side => {
+          const tail = new THREE.Group();
+          tail.position.set(side * 0.42, 0.15, -0.05);
+          const s1 = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 12), hairMat); s1.scale.set(0.95, 1.3, 0.95);
+          s1.position.set(side * 0.08, -0.14, -0.02);
+          const s2 = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), hairMat); s2.scale.set(0.95, 1.3, 0.95);
+          s2.position.set(side * 0.13, -0.36, 0.02);
+          const s3 = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.28, 10), hairMat);
+          s3.position.set(side * 0.12, -0.60, 0.02); s3.rotation.z = Math.PI;
+          tail.add(s1, s2, s3); headGroup.add(tail);
+
+          const bow = makePolkaBow(0x7dd3fc);
+          bow.position.set(side * 0.44, 0.25, 0.05);
+          bow.rotation.z = side * -0.45; bow.rotation.y = side * 0.35;
+          headGroup.add(bow);
+        });
+      } else {
+        for (let i = -2; i <= 2; i++) {
+          const strand = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.17, 0.085), hairMat);
+          const angle = i * 0.2;
+          strand.position.set(Math.sin(angle) * 0.36, 0.20, Math.cos(angle) * 0.38);
+          strand.rotation.y = angle; strand.rotation.z = -0.25; strand.rotation.x = -0.15;
+          bangsGroup.add(strand);
+        }
+        const backHair = new THREE.Mesh(new THREE.SphereGeometry(0.43, 14, 14, 0, Math.PI * 2, Math.PI * 0.35, Math.PI * 0.45), hairMat);
+        backHair.position.set(0, 0.02, -0.04); headGroup.add(backHair);
+        [-0.42, 0.42].forEach(ex => {
+          const ear = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), skinMat);
+          ear.scale.set(0.55, 1.1, 0.7); ear.position.set(ex, -0.02, 0.0); headGroup.add(ear);
+        });
+      }
+      headGroup.add(bangsGroup);
+
+      const eyeMat = new THREE.MeshBasicMaterial({ color: isGirl ? 0xb84a62 : 0x1a1215 });
+      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.056, 10, 10), eyeMat); eyeL.position.set(-0.14, 0.0, 0.39);
+      const eyeR = eyeL.clone(); eyeR.position.x = 0.14;
+      const glintMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const gL = new THREE.Mesh(new THREE.SphereGeometry(0.02, 6, 6), glintMat); gL.position.set(-0.12, 0.025, 0.435);
+      const gR = gL.clone(); gR.position.x = 0.16;
+      headGroup.add(eyeL, eyeR, gL, gR);
+
+      // Pink Cheeks for BOTH Girl & Boy!
+      const blushMat = new THREE.MeshBasicMaterial({ color: isGirl ? 0xff9ebb : 0xff8fab, transparent: true, opacity: 0.85 });
+      const bL = new THREE.Mesh(new THREE.SphereGeometry(0.062, 8, 8), blushMat);
+      bL.scale.set(1.4, 0.72, 0.5); bL.position.set(-0.23, -0.09, 0.36);
+      const bR = bL.clone(); bR.position.x = 0.23; headGroup.add(bL, bR);
+
+      const smile = new THREE.Mesh(
+        new THREE.TorusGeometry(0.105, 0.022, 8, 18, Math.PI * 0.8),
+        new THREE.MeshBasicMaterial({ color: isGirl ? 0xd81b60 : 0x451a03 })
+      );
+      smile.rotation.z = Math.PI * 1.1; smile.rotation.x = 0.15;
+      smile.position.set(0, -0.08, 0.4); headGroup.add(smile);
+
+      const piggyBand = new THREE.Group();
+      const earL = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.22, 8), new THREE.MeshBasicMaterial({ color: 0xff85b3 }));
+      earL.position.set(-0.24, 0.48, 0.08); earL.rotation.z = 0.3;
+      const earR = earL.clone(); earR.position.x = 0.24; earR.rotation.z = -0.3;
+      piggyBand.add(earL, earR); piggyBand.visible = false; headGroup.add(piggyBand);
+      root.add(headGroup);
+
+      const bodyGroup = new THREE.Group();
+      const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+
+      if (isGirl) {
+        const blueDressMat = new THREE.MeshStandardMaterial({ color: 0x93c5fd });
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.33, 0.66, 12), blueDressMat);
+        torso.position.y = 0.94; bodyGroup.add(torso);
+        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.09, 12), whiteMat);
+        collar.position.y = 1.24; bodyGroup.add(collar);
+        const bib = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.36, 0.08), whiteMat);
+        bib.position.set(0, 1.0, 0.24); bodyGroup.add(bib);
+        const btnMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8 });
+        const btn1 = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 6), btnMat); btn1.position.set(0, 1.08, 0.285);
+        const btn2 = btn1.clone(); btn2.position.y = 0.96; bodyGroup.add(btn1, btn2);
+        const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.47, 0.38, 14), blueDressMat);
+        skirt.position.y = 0.56; bodyGroup.add(skirt);
+      } else {
+        const shirtMat = new THREE.MeshStandardMaterial({ color: 0x2d373c });
+        const khakiMat = new THREE.MeshStandardMaterial({ color: 0xa68465 });
+        const beltMat = new THREE.MeshStandardMaterial({ color: 0x6b4f35 });
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.62, 12), shirtMat);
+        torso.position.y = 0.97; bodyGroup.add(torso);
+        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.25, 0.09, 12), new THREE.MeshStandardMaterial({ color: 0x1e2529 }));
+        collar.position.y = 1.26; bodyGroup.add(collar);
+        const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.275, 0.275, 0.07, 12), beltMat);
+        belt.position.y = 0.68; bodyGroup.add(belt);
+        const buckle = new THREE.Mesh(new THREE.SphereGeometry(0.028, 6, 6), whiteMat);
+        buckle.position.set(0, 0.68, 0.28); bodyGroup.add(buckle);
+        const shortsTop = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.29, 0.24, 12), khakiMat);
+        shortsTop.position.y = 0.54; bodyGroup.add(shortsTop);
+      }
+
+      const sleeveMat = new THREE.MeshStandardMaterial({ color: isGirl ? 0x93c5fd : 0x2d373c });
+      function makeArm(x) {
+        const pivot = new THREE.Group(); pivot.position.set(x, 1.18, 0);
+        const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.09, 0.18, 8), sleeveMat);
+        sleeve.position.y = -0.07;
+        const armMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.062, 0.42, 8), skinMat);
+        armMesh.position.y = -0.29;
+        pivot.add(sleeve, armMesh); return pivot;
+      }
+      const armL = makeArm(-0.34), armR = makeArm(0.34);
+      bodyGroup.add(armL, armR);
+
+      const handProp = new THREE.Group(); handProp.position.set(0, -0.46, 0.12);
+      const bouquet = new THREE.Mesh(new THREE.DodecahedronGeometry(0.15), new THREE.MeshBasicMaterial({ color: 0xff4b8b }));
+      bouquet.visible = false; handProp.add(bouquet); armR.add(handProp);
+
+      function makeLeg(x) {
+        const pivot = new THREE.Group(); pivot.position.set(x, 0.52, 0);
+        if (isGirl) {
+          const legMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.34, 8), skinMat);
+          legMesh.position.y = -0.17;
+          const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.072, 0.12, 8), whiteMat);
+          sock.position.y = -0.38;
+          const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.24), new THREE.MeshStandardMaterial({ color: 0x7dd3fc }));
+          shoe.position.set(0, -0.47, 0.04);
+          pivot.add(legMesh, sock, shoe);
+        } else {
+          const shortCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.115, 0.14, 8), new THREE.MeshStandardMaterial({ color: 0xa68465 }));
+          shortCuff.position.y = -0.04;
+          const legMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.072, 0.18, 8), skinMat);
+          legMesh.position.y = -0.18;
+          const sockMat = new THREE.MeshStandardMaterial({ color: 0x2d373c });
+          const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.076, 0.074, 0.18, 8), sockMat);
+          sock.position.y = -0.34;
+          const stripe1 = new THREE.Mesh(new THREE.CylinderGeometry(0.079, 0.079, 0.02, 8), whiteMat);
+          stripe1.position.y = -0.28;
+          const stripe2 = stripe1.clone(); stripe2.position.y = -0.32;
+          const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.22), new THREE.MeshStandardMaterial({ color: 0x1e2428 }));
+          shoe.position.set(0, -0.47, 0.02);
+          const toe = new THREE.Mesh(new THREE.BoxGeometry(0.155, 0.07, 0.08), whiteMat);
+          toe.position.set(0, -0.48, 0.13);
+          pivot.add(shortCuff, legMesh, sock, stripe1, stripe2, shoe, toe);
+        }
+        return pivot;
+      }
+      const legL = makeLeg(-0.14), legR = makeLeg(0.14);
+      bodyGroup.add(legL, legR);
+      root.add(bodyGroup); scene.add(root);
+
+      return { root, headGroup, bodyGroup, armL, armR, legL, legR, piggyBand, bouquet };
+    }
+
+    let playerChar = null, partnerChar = null;
+    function startWorld(role) {
+      state.role = role; state.started = true;
+      const playerIsGirl = (role === 'ing');
+      playerChar = createCharacter(playerIsGirl);
+      partnerChar = createCharacter(!playerIsGirl);
+      playerChar.root.position.set(0, getFloorHeight(0, 12), 12);
+      partnerChar.root.position.set(0, getFloorHeight(0, -6), -6);
+      updateHUD();
+      showToast(role === 'ing' ? 'เดินไปหาเตชิตที่ซุ้มหัวใจเลย! 💕' : 'เดินไปหาอิงที่ซุ้มหัวใจเลย! 💕');
+    }
+
+    // =========================================================
+    // 7. CONTROLS
+    // =========================================================
+    const keys = {};
+    window.addEventListener('keydown', e => keys[e.code] = true);
+    window.addEventListener('keyup', e => keys[e.code] = false);
+
+    const joyZone = document.getElementById('joystick-zone'), joyKnob = document.getElementById('joystick-knob');
+    let joyVec = { x: 0, y: 0 }, joyActive = false, joyTouchId = null;
+
+    function handleJoyMove(cx0, cy0) {
+      const rect = joyZone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2, maxR = rect.width / 2 - 14;
+      let dx = cx0 - cx, dy = cy0 - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+      joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+      joyVec.x = dx / maxR; joyVec.y = dy / maxR;
+    }
+    joyZone.addEventListener('pointerdown', e => { e.stopPropagation(); joyActive = true; joyTouchId = e.pointerId; joyZone.setPointerCapture(e.pointerId); handleJoyMove(e.clientX, e.clientY); });
+    joyZone.addEventListener('pointermove', e => { if (joyActive && e.pointerId === joyTouchId) handleJoyMove(e.clientX, e.clientY); });
+    function resetJoy() { joyActive = false; joyTouchId = null; joyVec = { x: 0, y: 0 }; joyKnob.style.transform = 'translate(-50%, -50%)'; }
+    joyZone.addEventListener('pointerup', resetJoy); joyZone.addEventListener('pointercancel', resetJoy);
+
+    let camDrag = false, lastDrag = { x: 0, y: 0 };
+    canvas.addEventListener('pointerdown', e => { camDrag = true; lastDrag = { x: e.clientX, y: e.clientY }; });
+    window.addEventListener('pointermove', e => {
+      if (!camDrag) return;
+      const dx = e.clientX - lastDrag.x, dy = e.clientY - lastDrag.y;
+      lastDrag = { x: e.clientX, y: e.clientY };
+      state.camYaw -= dx * 0.008;
+      state.camPitch = Math.max(-0.3, Math.min(0.85, state.camPitch + dy * 0.005));
+    });
+    window.addEventListener('pointerup', () => camDrag = false);
+
+    const camToggleBtn = document.getElementById('cam-toggle-btn');
+    camToggleBtn.addEventListener('click', () => {
+      playTone(660, 0.1);
+      state.cameraMode = state.cameraMode === 'third' ? 'first' : 'third';
+      camToggleBtn.textContent = state.cameraMode === 'third' ? '🎥 มุมมองผู้เล่น' : '👀 มุมมองตัวละคร';
+      if (playerChar) {
+        playerChar.headGroup.visible = (state.cameraMode === 'third');
+        playerChar.bodyGroup.visible = (state.cameraMode === 'third');
+      }
+      showToast(state.cameraMode === 'first' ? 'มุมมองสายตาตัวละคร 👀' : 'มุมมองผู้เล่น 🎥');
+    });
+    document.getElementById('bgm-btn').addEventListener('click', toggleBGM);
+
+    // =========================================================
+    // 8. SHOPS & LOVE LETTER
+    // =========================================================
+    const interactBtn = document.getElementById('interact-btn');
+    let currentZone = null;
+
+    const SHOP_ITEMS = {
+      gift: {
+        title: '🛍️ ร้านของขวัญน่ารัก', sub: 'ซื้อของน่ารักๆ ให้แฟน (สวมใส่บนตัวละครได้จริง!)',
+        items: [
+          { id: 'piggyHeadband', emoji: '🐷', short: 'หูหมูอ้วน', name: 'ที่คาดผมหมุอ้วน', price: 40 },
+          { id: 'piggyPlush', emoji: '🧸', short: 'ตุ๊กตาหมู', name: 'ตุ๊กตาหมุอ้วนเตชิต', price: 60 },
+          { id: 'ring', emoji: '💍', short: 'แหวนคู่', name: 'แหวนคู่รักนิรันดร์', price: 100 },
+          { id: 'polaroid', emoji: '🎀', short: 'โบว์คู่', name: 'โบว์แห่งความรัก', price: 30 },
+        ]
+      },
+      snack: {
+        title: '🌸 ร้านดอกไม้ & ขนมหวาน', sub: 'เติมความหวานให้ทริปเดตของเรา',
+        items: [
+          { id: 'bouquet', emoji: '💐', short: 'ช่อดอกไม้', name: 'ช่อดอกไม้บอกรัก', price: 50 },
+          { id: 'candy', emoji: '🍭', short: 'สายไหม', name: 'ขนมสายไหมสีชมพู', price: 25 },
+          { id: 'strawberry', emoji: '🍓', short: 'สตรอว์เบอร์รี', name: 'สตรอว์เบอร์รีเคลือบน้ำตาล', price: 30 },
+          { id: 'drink', emoji: '🧋', short: 'ชานมไข่มุก', name: 'ชานมไข่มุกหวาน 100%', price: 35 },
+        ]
+      },
+      lantern: {
+        title: '🏮 ร้านขายโคมลอย', sub: 'ซื้อโคมลอยแล้วจูงมือแฟนไปลอยที่ท่าน้ำกัน!',
+        items: [
+          { id: 'lantern', emoji: '🏮', short: 'โคมลอย', name: 'โคมลอยคู่รักอธิษฐาน', price: 50 },
+          { id: 'sparkler', emoji: '🎇', short: 'ไฟเย็น', name: 'ไฟเย็นส่องใจ', price: 30 },
+        ]
+      }
+    };
+
+    function openShop(shopKey) {
+      const data = SHOP_ITEMS[shopKey];
+      document.getElementById('shop-title').textContent = data.title;
+      document.getElementById('shop-sub').textContent = data.sub;
+      const grid = document.getElementById('shop-grid'); grid.innerHTML = '';
+      data.items.forEach(item => {
+        const owned = state.inventory.some(x => x.id === item.id);
+        const card = document.createElement('div'); card.className = 'shop-item';
+        card.innerHTML = `<div class="emoji">${item.emoji}</div><div class="name">${item.name}</div>
+          <button class="buy-btn ${owned ? 'owned' : ''}">${owned ? 'มีแล้ว ✓' : `ซื้อ ${item.price} 💗`}</button>`;
+        card.querySelector('button').addEventListener('click', () => {
+          if (owned) { showToast('มีชิ้นนี้ในกระเป๋าแล้วจ้า 💕'); return; }
+          if (state.coins < item.price) { showToast('เหรียญหัวใจไม่พอ 🥺'); return; }
+          state.coins -= item.price; state.inventory.push(item);
+          playTone(880, 0.12); setTimeout(() => playTone(1174, 0.18), 90);
+          if (item.id === 'piggyHeadband') {
+            playerChar.piggyBand.visible = true; partnerChar.piggyBand.visible = true;
+            showToast('ใส่ที่คาดผมหมูอ้วนคู่กันแล้ว! 🐷💕');
+          } else if (item.id === 'bouquet') {
+            playerChar.bouquet.visible = true; showToast('ถือช่อดอกไม้แล้ว น่ารักมาก! 💐');
+          } else if (item.id === 'lantern') {
+            state.hasLantern = true; showToast('ได้โคมลอยแล้ว! ไปที่ท่าน้ำเพื่อลอยโคมและดูพลุเลย 🏮🎆');
+          } else showToast(`ซื้อ "${item.name}" สำเร็จ! 💖`);
+          updateHUD(); openShop(shopKey);
+        });
+        grid.appendChild(card);
+      });
+      document.getElementById('shop-modal').classList.remove('hidden');
+    }
+    document.getElementById('close-shop-btn').addEventListener('click', () => document.getElementById('shop-modal').classList.add('hidden'));
+
+    document.getElementById('close-letter-btn').addEventListener('click', () => {
+      playTone(784, 0.15);
+      document.getElementById('letter-modal').classList.add('hidden');
+      state.hasLetter = true; state.holdingHands = true;
+      updateHUD();
+      showToast('จับมือกันแล้ว! พาไปถ่ายรูปโฟโต้บูธและซื้อโคมลอยกันเลย 🤝💖');
+    });
+
+    // =========================================================
+    // 9. PHOTO BOOTH + SIDE DISPLAY
+    // =========================================================
+    const pbCanvas = document.getElementById('pb-canvas');
+    const pbCtx = pbCanvas.getContext('2d');
+    const pbState = { layout: 2, frame: 'pastel', poses: [0, 3], shots: [], stickers: [] };
+
+    function updateSidePhotoPreview() {
+      const sideCard = document.getElementById('side-photo-card');
+      document.getElementById('side-photo-img').src = pbCanvas.toDataURL('image/png');
+      sideCard.classList.add('show');
+    }
+    document.getElementById('side-photo-card').addEventListener('click', () => document.getElementById('pb-modal').classList.remove('hidden'));
+
+    function resetCharPose(ch) {
+      ch.headGroup.rotation.set(0, 0, 0);
+      ch.armL.rotation.set(0, 0, 0); ch.armR.rotation.set(0, 0, 0);
+      ch.legL.rotation.set(0, 0, 0); ch.legR.rotation.set(0, 0, 0);
+    }
+
+    function capture3DPose(poseId) {
+      const girlChar = state.role === 'ing' ? playerChar : partnerChar;
+      const boyChar = state.role === 'ing' ? partnerChar : playerChar;
+
+      const pPos = playerChar.root.position.clone(), pRot = playerChar.root.rotation.y;
+      const fPos = partnerChar.root.position.clone(), fRot = partnerChar.root.rotation.y;
+      const wasHeadVis = playerChar.headGroup.visible;
+
+      playerChar.headGroup.visible = true; playerChar.bodyGroup.visible = true;
+      partnerChar.headGroup.visible = true; partnerChar.bodyGroup.visible = true;
+      resetCharPose(boyChar); resetCharPose(girlChar);
+      pbCenterHeart.visible = false;
+
+      if (poseId === 0) {
+        boyChar.root.position.set(-10.22, 0.03, 1.80); boyChar.root.rotation.y = 0.25;
+        boyChar.headGroup.rotation.z = -0.15;
+        boyChar.armL.rotation.set(-1.3, 0, 0.35); boyChar.armR.rotation.set(-1.3, 0, -0.35);
+        girlChar.root.position.set(-9.82, 0.03, 2.02); girlChar.root.rotation.y = -0.22;
+        girlChar.headGroup.rotation.z = 0.22;
+        girlChar.armL.rotation.set(-0.9, 0, 0.65); girlChar.armR.rotation.set(-0.7, 0, 0.45);
+      } else if (poseId === 1) {
+        boyChar.root.position.set(-10.32, 0.03, 1.94); boyChar.root.rotation.y = 0.1;
+        boyChar.headGroup.rotation.z = -0.12; boyChar.armR.rotation.set(-1.85, 0, -0.35);
+        girlChar.root.position.set(-9.68, 0.03, 1.96); girlChar.root.rotation.y = -0.12;
+        girlChar.headGroup.rotation.z = 0.14; girlChar.armL.rotation.set(-1.7, 0, 0.3);
+      } else if (poseId === 2) {
+        boyChar.root.position.set(-10.26, 0.03, 1.92); boyChar.root.rotation.y = 0.85;
+        boyChar.headGroup.rotation.set(0.14, 0, -0.14); boyChar.armL.rotation.set(-0.8, 0, 0.3);
+        girlChar.root.position.set(-9.72, 0.03, 1.98); girlChar.root.rotation.y = -0.15;
+        girlChar.headGroup.rotation.z = -0.12;
+        girlChar.armL.rotation.set(-0.85, 0, 0.45); girlChar.armR.rotation.set(-0.85, 0, -0.45);
+      } else if (poseId === 3) {
+        boyChar.root.position.set(-10.35, 0.03, 1.95); boyChar.root.rotation.y = 0.08;
+        boyChar.armR.rotation.set(-1.28, 0, 0.65);
+        girlChar.root.position.set(-9.65, 0.03, 1.95); girlChar.root.rotation.y = -0.08;
+        girlChar.armL.rotation.set(-1.42, 0, -0.62); pbCenterHeart.visible = true;
+      } else if (poseId === 4) {
+        boyChar.root.position.set(-10.18, 0.03, 1.78); boyChar.root.rotation.y = 0.15;
+        boyChar.headGroup.rotation.z = -0.18;
+        boyChar.armL.rotation.set(-1.1, 0, 0.4); boyChar.armR.rotation.set(-1.1, 0, -0.4);
+        girlChar.root.position.set(-9.82, 0.03, 2.02); girlChar.root.rotation.y = -0.06;
+        girlChar.headGroup.rotation.z = 0.16; girlChar.armR.rotation.set(-1.9, 0, -0.45);
+      } else {
+        boyChar.root.position.set(-10.34, 0.03, 1.95); boyChar.root.rotation.y = 0.12;
+        boyChar.headGroup.rotation.z = -0.08; boyChar.armL.rotation.set(-2.15, 0, -0.45);
+        girlChar.root.position.set(-9.66, 0.03, 1.95); girlChar.root.rotation.y = -0.12;
+        girlChar.headGroup.rotation.z = 0.08; girlChar.armR.rotation.set(-2.15, 0, 0.45);
+      }
+
+      pbCamera.position.set(-10, 1.42, 4.1);
+      pbCamera.lookAt(-10, 1.30, 1.4);
+
+      renderer.render(scene, pbCamera);
+      const dataUrl = renderer.domElement.toDataURL('image/png');
+
+      pbCenterHeart.visible = false;
+      resetCharPose(boyChar); resetCharPose(girlChar);
+      playerChar.root.position.copy(pPos); playerChar.root.rotation.y = pRot;
+      partnerChar.root.position.copy(fPos); partnerChar.root.rotation.y = fRot;
+      playerChar.headGroup.visible = wasHeadVis; playerChar.bodyGroup.visible = wasHeadVis;
+      return dataUrl;
+    }
+
+    function takePhotoBoothShots(p1 = pbState.poses[0], p2 = pbState.poses[1]) {
+      playShutter();
+      pbState.poses = [p1, p2]; pbState.shots = [];
+      [capture3DPose(p1), capture3DPose(p2)].forEach((url, idx) => {
+        const img = new Image();
+        img.onload = () => {
+          pbState.shots[idx] = img;
+          renderPhotoStrip(); updateSidePhotoPreview();
+        };
+        img.src = url;
+      });
+      state.tookPhoto = true; updateHUD();
+    }
+
+    function drawBow(ctx, x, y, angle) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+      ctx.fillStyle = '#fbcfe8'; ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(-10, -2, 11, 7, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(10, -2, 11, 7, 0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderPhotoStrip() {
+      const W = pbCanvas.width, H = pbCanvas.height;
+      if (pbState.frame === 'pastel') {
+        const g = pbCtx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, '#dbeafe'); g.addColorStop(0.5, '#fce7f3'); g.addColorStop(1, '#e0e7ff');
+        pbCtx.fillStyle = g; pbCtx.fillRect(0, 0, W, H);
+      } else {
+        const frames = {
+          pink: { bg: '#ffd1e6', border: '#ff5c93' },
+          night: { bg: '#1e1b4b', border: '#a78bfa' },
+          piggy: { bg: '#ffe4e6', border: '#fb7185' }
+        };
+        const f = frames[pbState.frame];
+        pbCtx.fillStyle = f.bg; pbCtx.fillRect(0, 0, W, H);
+        pbCtx.strokeStyle = f.border; pbCtx.lineWidth = 10; pbCtx.strokeRect(5, 5, W - 10, H - 10);
+      }
+
+      if (pbState.layout === 2) {
+        [0, 1].forEach(i => {
+          const y = 26 + i * 174;
+          pbCtx.fillStyle = '#fff'; pbCtx.fillRect(24, y - 4, W - 48, 160);
+          if (pbState.shots[i]) pbCtx.drawImage(pbState.shots[i], 28, y, W - 56, 152);
+        });
+      } else {
+        pbCtx.fillStyle = '#fff'; pbCtx.fillRect(24, 28, W - 48, 324);
+        if (pbState.shots[0]) pbCtx.drawImage(pbState.shots[0], 30, 34, W - 60, 312);
+      }
+
+      if (pbState.frame === 'pastel') {
+        drawBow(pbCtx, 28, 28, -0.3); drawBow(pbCtx, W - 28, H / 2, 0.35); drawBow(pbCtx, 32, H - 64, -0.25);
+        pbCtx.font = '24px sans-serif'; pbCtx.textAlign = 'center'; pbCtx.fillText('💗', W / 2, 22);
+        pbCtx.fillStyle = '#1e293b'; pbCtx.font = 'bold 16px monospace';
+        pbCtx.fillText('🤍 I Love You 🤍', W / 2, H - 40);
+      }
+
+      const txtColor = pbState.frame === 'night' ? '#f5d0fe' : '#be185d';
+      pbCtx.fillStyle = txtColor; pbCtx.font = 'bold 18px Mali, Prompt, sans-serif'; pbCtx.textAlign = 'center';
+      pbCtx.fillText('อิง ❤️ เตชิต', W / 2, H - 14);
+
+      pbState.stickers.forEach(st => {
+        pbCtx.font = st.text.length > 2 ? 'bold 17px Mali, sans-serif' : '26px sans-serif';
+        pbCtx.fillStyle = txtColor; pbCtx.fillText(st.text, st.x, st.y);
+      });
+    }
+
+    document.querySelectorAll('.pb-tab[data-layout]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.pb-tab[data-layout]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active'); pbState.layout = Number(btn.dataset.layout);
+        renderPhotoStrip(); updateSidePhotoPreview();
+      });
+    });
+    document.querySelectorAll('#pb-frames .pb-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#pb-frames .pb-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active'); pbState.frame = btn.dataset.frame;
+        renderPhotoStrip(); updateSidePhotoPreview();
+      });
+    });
+    document.querySelectorAll('.pose-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.pose-chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const chosen = Number(btn.dataset.pose);
+        takePhotoBoothShots(chosen, (chosen + 3) % 6);
+      });
+    });
+    document.getElementById('pb-shoot-btn').addEventListener('click', () => {
+      const p1 = Math.floor(Math.random() * 6), p2 = (p1 + 1 + Math.floor(Math.random() * 5)) % 6;
+      takePhotoBoothShots(p1, p2);
+    });
+    document.querySelectorAll('.sticker-btn[data-st]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        playTone(760, 0.08);
+        const edgeX = Math.random() < 0.5 ? 45 + Math.random() * 45 : 230 + Math.random() * 55;
+        const edgeY = 45 + Math.random() * 320;
+        pbState.stickers.push({ text: btn.dataset.st, x: edgeX, y: edgeY });
+        renderPhotoStrip(); updateSidePhotoPreview();
+      });
+    });
+    document.getElementById('clear-stickers').addEventListener('click', () => {
+      pbState.stickers = []; renderPhotoStrip(); updateSidePhotoPreview();
+    });
+
+    function closePhotoBooth() {
+      updateSidePhotoPreview();
+      document.getElementById('pb-modal').classList.add('hidden');
+      showToast('รูปคู่ติดโชว์ที่ด้านข้างจอแล้ว กดดูได้ตลอดเลย 📸');
+    }
+    document.getElementById('close-pb-btn').addEventListener('click', closePhotoBooth);
+    document.getElementById('pb-done-btn').addEventListener('click', closePhotoBooth);
+    document.getElementById('pb-save-btn').addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.download = `ing-teachit-photobooth-${pbState.layout}cut.png`;
+      link.href = pbCanvas.toDataURL('image/png'); link.click();
+      showToast('บันทึกรูปภาพความทรงจำแล้ว! 📸💖');
+    });
+
+    // =========================================================
+    // 10. SPREAD-OUT LANTERNS & FIREWORKS (STAYS UNTIL EXIT)
+    // =========================================================
+    const floatingLanterns = [], fireworkParticles = [];
+    let finaleActive = false, photoFireworkGroup = null, fwLoopInterval = null, fwStep = 0;
+
+    function spawnSkyLantern(x, y, z) {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.45, 0.3, 0.85, 10),
+        new THREE.MeshBasicMaterial({ color: 0xffaa33, transparent: true, opacity: 0.92 })
+      );
+      g.add(body); g.add(new THREE.PointLight(0xff9800, 1.2, 8));
+      g.position.set(x, y, z); scene.add(g);
+      floatingLanterns.push({ mesh: g, vy: 0.9 + Math.random() * 0.5, drift: (Math.random() - 0.5) * 0.5, phase: Math.random() * Math.PI * 2 });
+    }
+
+    function spawnTextFirework(text, originX, originY, originZ, colorHex) {
+      playFireworkPop();
+      const c = document.createElement('canvas'); c.width = 560; c.height = 140;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 54px Prompt, Tahoma, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, c.width / 2, c.height / 2);
+
+      const imgData = ctx.getImageData(0, 0, c.width, c.height).data;
+      const pts = [];
+      for (let y = 0; y < c.height; y += 4) {
+        for (let x = 0; x < c.width; x += 4) {
+          if (imgData[(y * c.width + x) * 4] > 140) {
+            pts.push({
+              tx: originX + (x - c.width / 2) * 0.052,
+              ty: originY + (c.height / 2 - y) * 0.052,
+              tz: originZ + (Math.random() - 0.5) * 0.9
+            });
+          }
+        }
+      }
+      const positions = new Float32Array(pts.length * 3), targets = new Float32Array(pts.length * 3);
+      for (let i = 0; i < pts.length; i++) {
+        positions[i * 3] = originX + (Math.random() - 0.5) * 4;
+        positions[i * 3 + 1] = 2 + Math.random() * 3;
+        positions[i * 3 + 2] = originZ;
+        targets[i * 3] = pts[i].tx; targets[i * 3 + 1] = pts[i].ty; targets[i * 3 + 2] = pts[i].tz;
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const points = new THREE.Points(geo, new THREE.PointsMaterial({ color: colorHex, size: 0.34, transparent: true, opacity: 1 }));
+      scene.add(points);
+      fireworkParticles.push({ points, targets, age: 0, maxAge: 5.2, isText: true });
+      document.getElementById('fw-banner-text').textContent = `🎆 ${text} 🎆`;
+    }
+
+    function spawnColorBurst(x, y, z, colorHex) {
+      playFireworkPop();
+      const count = 135, pos = new Float32Array(count * 3), vel = [];
+      for (let i = 0; i < count; i++) {
+        pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
+        const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+        const sp = 4.5 + Math.random() * 7.5;
+        vel.push(sp * Math.sin(ph) * Math.cos(th), sp * Math.cos(ph), sp * Math.sin(ph) * Math.sin(th));
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const points = new THREE.Points(geo, new THREE.PointsMaterial({ color: colorHex, size: 0.44, transparent: true, opacity: 1 }));
+      scene.add(points);
+      fireworkParticles.push({ points, vel, age: 0, maxAge: 3.1, isText: false });
+    }
+
+    function showSquarePhotoFirework() {
+      if (photoFireworkGroup) scene.remove(photoFireworkGroup);
+      photoFireworkGroup = new THREE.Group();
+      photoFireworkGroup.position.set(0, 19.5, -44);
+
+      const tex = buildFramedCouplePhotoTexture();
+      photoFireworkGroup.add(new THREE.Mesh(
+        new THREE.PlaneGeometry(11.0, 11.0),
+        new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.96 })
+      ));
+
+      const bPts = [], half = 5.9;
+      for (let i = -half; i <= half; i += 0.45) bPts.push(i, half, 0.2, i, -half, 0.2, half, i, 0.2, -half, i, 0.2);
+      const bGeo = new THREE.BufferGeometry();
+      bGeo.setAttribute('position', new THREE.Float32BufferAttribute(bPts, 3));
+      photoFireworkGroup.add(new THREE.Points(bGeo, new THREE.PointsMaterial({ color: 0xffe066, size: 0.44 })));
+      scene.add(photoFireworkGroup);
+    }
+
+    const FW_COLORS = [0xff7eb3, 0xfbbf24, 0x38bdf8, 0xa78bfa, 0x4ade80, 0xfb7185, 0xfde047];
+    function randomSpreadBurst() {
+      const rx = (Math.random() - 0.5) * 34;
+      const ry = 10 + Math.random() * 17;
+      const rz = -33 - Math.random() * 14;
+      const col = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
+      spawnColorBurst(rx, ry, rz, col);
+    }
+
+    function runFireworkSequenceStep() {
+      if (!finaleActive) return;
+      const step = fwStep % 4;
+      if (step === 0) {
+        spawnTextFirework('รักหมุเตชิต', -6.5, 11.0, -40, 0xff7eb3);
+        randomSpreadBurst(); setTimeout(randomSpreadBurst, 350);
+      } else if (step === 1) {
+        spawnTextFirework('อิงรักเตชิตมากกก', 6.5, 13.0, -39, 0xffd166);
+        randomSpreadBurst(); setTimeout(randomSpreadBurst, 400);
+      } else if (step === 2) {
+        spawnTextFirework('i love teachit', 0, 8.2, -38, 0x7dd3fc);
+        randomSpreadBurst(); setTimeout(randomSpreadBurst, 300);
+      } else {
+        randomSpreadBurst(); setTimeout(randomSpreadBurst, 280); setTimeout(randomSpreadBurst, 600);
+        spawnSkyLantern((Math.random() - 0.5) * 20, 1.5, -26 - Math.random() * 6);
+      }
+      fwStep++;
+    }
+
+    document.getElementById('close-pier-btn').addEventListener('click', () => document.getElementById('pier-modal').classList.add('hidden'));
+
+    document.getElementById('launch-finale-btn').addEventListener('click', () => {
+      document.getElementById('pier-modal').classList.add('hidden');
+      if (!state.hasLetter) { showToast('ไปหาแฟนเพื่อเอาจดหมายรักก่อนน้าา 💌'); return; }
+      if (!state.hasLantern) { showToast('แวะซื้อโคมลอยที่ร้านขายโคมลอยก่อนน้าา 🏮'); return; }
+
+      state.watchedFireworks = true; updateHUD();
+      finaleActive = true; fwStep = 0;
+
+      playerChar.root.position.set(-0.45, getFloorHeight(-0.45, -24), -24);
+      partnerChar.root.position.set(0.45, getFloorHeight(0.45, -24), -24);
+      playerChar.root.rotation.y = Math.PI; partnerChar.root.rotation.y = Math.PI;
+      state.camYaw = 0; state.camPitch = -0.15;
+
+      spawnSkyLantern(0, 1.8, -25.2);
+      for (let i = 0; i < 18; i++) spawnSkyLantern((Math.random() - 0.5) * 30, 1 + Math.random() * 7, -27 - Math.random() * 18);
+      showSquarePhotoFirework();
+
+      document.getElementById('fw-overlay').classList.add('show');
+      document.getElementById('hud').classList.add('hidden');
+
+      runFireworkSequenceStep();
+      clearInterval(fwLoopInterval);
+      fwLoopInterval = setInterval(runFireworkSequenceStep, 2600);
+    });
+
+    document.getElementById('exit-fw-btn').addEventListener('click', () => {
+      playTone(620, 0.12);
+      finaleActive = false; clearInterval(fwLoopInterval);
+      if (photoFireworkGroup) { scene.remove(photoFireworkGroup); photoFireworkGroup = null; }
+      document.getElementById('fw-overlay').classList.remove('show');
+      document.getElementById('hud').classList.remove('hidden');
+      state.camPitch = 0.32;
+      showToast('กลับสู่โหมดเดินเล่นแล้ว จุดพลุใหม่ได้ตลอดเลยนะ 💖');
+    });
+
+    interactBtn.addEventListener('click', () => {
+      if (!currentZone) return;
+      playTone(720, 0.1);
+      if (currentZone === 'partner') document.getElementById('letter-modal').classList.remove('hidden');
+      else if (currentZone === 'photobooth') {
+        if (!state.holdingHands) { showToast('ไปหาแฟนเพื่อจับมือกันก่อนนะ จะได้ถ่ายรูปคู่! 💕'); return; }
+        document.getElementById('pb-modal').classList.remove('hidden');
+        takePhotoBoothShots(0, 3);
+      }
+      else if (currentZone === 'giftShop') openShop('gift');
+      else if (currentZone === 'snackShop') openShop('snack');
+      else if (currentZone === 'lanternShop') openShop('lantern');
+      else if (currentZone === 'pier') {
+        document.getElementById('pier-desc').textContent = !state.hasLantern
+          ? 'ยังไม่มีโคมลอยเลย แวะไปซื้อที่ "ร้านขายโคมลอย" ด้านขวาก่อนนะ 🏮'
+          : 'พร้อมปล่อยโคมลอยอธิษฐานคู่กัน และจุดพลุรูปคู่กรอบสี่เหลี่ยม + ข้อความบอกรักแล้ว!';
+        document.getElementById('pier-modal').classList.remove('hidden');
+      }
+    });
+
+    // =========================================================
+    // 11. MAIN GAME LOOP
+    // =========================================================
+    const clock = new THREE.Clock();
+    let walkPhase = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05), elapsed = clock.getElapsedTime();
+
+      heartCollectibles.forEach(item => {
+        if (!item.collected) {
+          item.mesh.rotation.y += dt * 2.2;
+          item.mesh.position.y = 0.9 + Math.sin(elapsed * 3 + item.mesh.position.x) * 0.18;
+        }
+      });
+      partnerRing.scale.setScalar(1 + Math.sin(elapsed * 4) * 0.05);
+      if (photoFireworkGroup) photoFireworkGroup.position.y = 19.6 + Math.sin(elapsed * 1.6) * 0.3;
+
+      for (let i = floatingLanterns.length - 1; i >= 0; i--) {
+        const l = floatingLanterns[i];
+        l.mesh.position.y += l.vy * dt;
+        l.mesh.position.x += Math.sin(elapsed + l.phase) * 0.25 * dt + l.drift * dt;
+        if (l.mesh.position.y > 44) { scene.remove(l.mesh); floatingLanterns.splice(i, 1); }
+      }
+
+      for (let i = fireworkParticles.length - 1; i >= 0; i--) {
+        const fw = fireworkParticles[i];
+        fw.age += dt;
+        const posArr = fw.points.geometry.attributes.position.array;
+        if (fw.isText) {
+          for (let j = 0; j < posArr.length; j++) posArr[j] += (fw.targets[j] - posArr[j]) * Math.min(1, dt * 5.2);
+          if (fw.age > 3.6) fw.points.material.opacity = Math.max(0, 1 - (fw.age - 3.6) / 1.6);
+        } else {
+          for (let j = 0; j < posArr.length / 3; j++) {
+            posArr[j * 3] += fw.vel[j * 3] * dt; posArr[j * 3 + 1] += fw.vel[j * 3 + 1] * dt; posArr[j * 3 + 2] += fw.vel[j * 3 + 2] * dt;
+            fw.vel[j * 3 + 1] -= 2.2 * dt;
+          }
+          fw.points.material.opacity = Math.max(0, 1 - fw.age / fw.maxAge);
+        }
+        fw.points.geometry.attributes.position.needsUpdate = true;
+        if (fw.age >= fw.maxAge) { scene.remove(fw.points); fireworkParticles.splice(i, 1); }
+      }
+
+      if (state.started && playerChar && partnerChar) {
+        let moveX = joyVec.x, moveZ = joyVec.y;
+        if (keys['KeyW'] || keys['ArrowUp']) moveZ -= 1;
+        if (keys['KeyS'] || keys['ArrowDown']) moveZ += 1;
+        if (keys['KeyA'] || keys['ArrowLeft']) moveX -= 1;
+        if (keys['KeyD'] || keys['ArrowRight']) moveX += 1;
+
+        const mag = Math.hypot(moveX, moveZ);
+        let isMoving = false;
+        if (mag > 0.12 && !finaleActive) {
+          isMoving = true;
+          const nx = moveX / Math.max(1, mag), nz = moveZ / Math.max(1, mag);
+          const sinY = Math.sin(state.camYaw), cosY = Math.cos(state.camYaw);
+          const worldDX = nx * cosY + nz * sinY, worldDZ = -nx * sinY + nz * cosY;
+          const speed = 5.4 * dt;
+          const nextX = Math.max(-22, Math.min(22, playerChar.root.position.x + worldDX * speed));
+          const nextZ = Math.max(-24.8, Math.min(20, playerChar.root.position.z + worldDZ * speed));
+
+          walkPhase += dt * 10;
+          const bob = Math.abs(Math.sin(walkPhase)) * 0.05;
+          playerChar.root.position.set(nextX, getFloorHeight(nextX, nextZ) + bob, nextZ);
+          playerChar.root.rotation.y = Math.atan2(worldDX, worldDZ);
+
+          playerChar.legL.rotation.x = Math.sin(walkPhase) * 0.42;
+          playerChar.legR.rotation.x = -Math.sin(walkPhase) * 0.42;
+          playerChar.armL.rotation.x = -Math.sin(walkPhase) * 0.38;
+          playerChar.armR.rotation.x = Math.sin(walkPhase) * 0.38;
+        } else {
+          playerChar.root.position.y = getFloorHeight(playerChar.root.position.x, playerChar.root.position.z);
+          playerChar.legL.rotation.x *= 0.85; playerChar.legR.rotation.x *= 0.85;
+          playerChar.armL.rotation.x *= 0.85; playerChar.armR.rotation.x *= 0.85;
+        }
+
+        if (state.holdingHands && !finaleActive) {
+          const rightOffset = new THREE.Vector3(0.70, 0, -0.05);
+          rightOffset.applyAxisAngle(new THREE.Vector3(0, 1, 0), playerChar.root.rotation.y);
+          const tx = playerChar.root.position.x + rightOffset.x, tz = playerChar.root.position.z + rightOffset.z;
+          const ty = getFloorHeight(tx, tz) + (isMoving ? Math.abs(Math.sin(walkPhase)) * 0.05 : 0);
+          partnerChar.root.position.lerp(new THREE.Vector3(tx, ty, tz), Math.min(1, dt * 8));
+          partnerChar.root.rotation.y = playerChar.root.rotation.y;
+
+          playerChar.armR.rotation.z = 0.48; partnerChar.armL.rotation.z = -0.48;
+          if (isMoving) {
+            partnerChar.legL.rotation.x = Math.sin(walkPhase) * 0.42;
+            partnerChar.legR.rotation.x = -Math.sin(walkPhase) * 0.42;
+          } else {
+            partnerChar.legL.rotation.x *= 0.85; partnerChar.legR.rotation.x *= 0.85;
+          }
+        }
+
+        heartCollectibles.forEach(item => {
+          if (!item.collected && playerChar.root.position.distanceTo(item.mesh.position) < 1.6) {
+            item.collected = true; item.mesh.visible = false;
+            state.coins += 30; playTone(980, 0.14); updateHUD(); showToast('+30 เหรียญหัวใจ 💗');
+          }
+        });
+
+        const px = playerChar.root.position.x, pz = playerChar.root.position.z;
+        const dist = (x, z) => Math.hypot(px - x, pz - z);
+        let detected = null, btnLabel = '';
+        if (!state.hasLetter && dist(0, -6) < 2.6) { detected = 'partner'; btnLabel = '💌 อ่านจดหมายรัก'; }
+        else if (dist(-10, 2.8) < 2.5) { detected = 'photobooth'; btnLabel = '📸 ถ่ายรูปโฟโต้บูธ'; }
+        else if (dist(10, -0.2) < 2.5) { detected = 'giftShop'; btnLabel = '🛍️ เข้าร้านของขวัญ'; }
+        else if (dist(-10, -7.2) < 2.5) { detected = 'snackShop'; btnLabel = '🌸 เข้าร้านดอกไม้/ขนม'; }
+        else if (dist(10, -8.2) < 2.5) { detected = 'lanternShop'; btnLabel = '🏮 ซื้อโคมลอย'; }
+        else if (dist(0, -23) < 2.8) { detected = 'pier'; btnLabel = '🎆 ลอยโคม & จุดพลุ'; }
+
+        currentZone = detected;
+        if (detected) { interactBtn.textContent = btnLabel; interactBtn.classList.add('visible'); }
+        else interactBtn.classList.remove('visible');
+
+        if (!state.hasLetter && dist(0, -6) < 1.65 && document.getElementById('letter-modal').classList.contains('hidden')) {
+          playTone(880, 0.16); document.getElementById('letter-modal').classList.remove('hidden');
+        }
+
+        let objX = 0, objZ = -6;
+        if (state.hasLetter && !state.tookPhoto) { objX = -10; objZ = 2.8; }
+        else if (state.hasLetter && !state.hasLantern) { objX = 10; objZ = -8.2; }
+        else if (state.hasLantern) { objX = 0; objZ = -23; }
+        const ang = Math.atan2(objX - px, objZ - pz) - state.camYaw;
+        document.getElementById('compass-dir').style.transform = `rotate(${-ang + Math.PI}rad)`;
+
+        const py = playerChar.root.position.y;
+        const eyeH = (state.role === 'ing') ? 1.54 : 1.68;
+        if (state.cameraMode === 'third' || finaleActive) {
+          const camDist = finaleActive ? 8.6 : 5.4;
+          const cx = px + Math.sin(state.camYaw) * Math.cos(state.camPitch) * camDist;
+          const cy = py + 1.6 + Math.sin(state.camPitch) * camDist;
+          const cz = pz + Math.cos(state.camYaw) * Math.cos(state.camPitch) * camDist;
+          camera.position.lerp(new THREE.Vector3(cx, Math.max(py + 0.9, cy), cz), Math.min(1, dt * 10));
+          if (finaleActive) camera.lookAt(0, 14.5, -40);
+          else camera.lookAt(px, py + 1.35, pz);
+        } else {
+          camera.position.set(px, py + eyeH, pz);
+          const lookDist = 6;
+          camera.lookAt(px - Math.sin(state.camYaw) * lookDist, py + eyeH - Math.sin(state.camPitch) * lookDist * 0.65, pz - Math.cos(state.camYaw) * lookDist);
+        }
+      } else {
+        camera.position.set(Math.sin(elapsed * 0.25) * 8, 5, 14);
+        camera.lookAt(0, 1.5, -4);
+      }
+
+      renderer.render(scene, camera);
+    }
+    animate();
+  })();
+  </script>
+</body>
+</html>
